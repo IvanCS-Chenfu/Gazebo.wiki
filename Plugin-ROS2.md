@@ -94,3 +94,129 @@ double wheel_separation_;
 Parámetros leídos del URDF para calcular cinemática diferencial.
 
 ## En el archivo [diff_drive_plugin.cpp](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/my_box_robot/src/diff_drive_plugin.cpp)
+### Librerías
+```cpp
+#include "my_box_robot/diff_drive_plugin.hpp"
+```
+Incluye el header propio del plugin.
+
+```cpp
+#include <gazebo/physics/physics.hh>
+#include <gazebo_ros/node.hpp>
+#include <rclcpp/rclcpp.hpp>
+#include <geometry_msgs/msg/twist.hpp>
+```
+Incluye lo necesario para manipular joints, crear nodo ROS y suscribirse a ```/cmd_vel```.
+
+### Carga de Modelo
+```cpp
+void DiffDrivePlugin::Load(physics::ModelPtr model, sdf::ElementPtr sdf)
+```
+Se llama automáticamente cuando Gazebo carga el modelo que tiene este plugin.
+
+```cpp
+model_ = model;
+```
+Nos guardamos el puntero al modelo para usarlo más adelante.
+
+```cpp
+auto nh = gazebo_ros::Node::Get(sdf);
+ros_node_ = nh;
+```
+Esto crea el nodo ROS 2 dentro del entorno de Gazebo, con namespace si es necesario.
+
+```cpp
+wheel_radius_ = sdf->Get<double>("wheel_radius", 0.05).first;
+wheel_separation_ = sdf->Get<double>("wheel_separation", 0.26).first;
+```
+```sdf->Get<T>("nombre", valor_por_defecto).first``` lee valores del plugin definidos en el URDF. 
+
+Si no se definen, se usan 0.05 y 0.26 como fallback
+
+```cpp
+left_wheel_joint_ = model_->GetJoint("left_wheel_joint");
+right_wheel_joint_ = model_->GetJoint("right_wheel_joint");
+```
+Esto busca en el modelo las articulaciones con esos nombres exactos. Si no las encuentra, no se podrá mover.
+
+```cpp
+if (!left_wheel_joint_ || !right_wheel_joint_)
+```
+Si alguno no existe, lo reportamos y cancelamos el plugin.
+
+```cpp
+cmd_vel_sub_ = ros_node_->create_subscription<geometry_msgs::msg::Twist>(
+    "cmd_vel", 10,
+    std::bind(&DiffDrivePlugin::OnCmdVel, this, std::placeholders::_1)
+);
+```
+Creamos una suscripción al topic ```cmd_vel```
+
+```10``` es la cola de mensajes (buffer)
+
+```std::bind(...)``` conecta el callback ```OnCmdVel```
+
+### Callback Subscriptor
+```cpp
+void DiffDrivePlugin::OnCmdVel(const geometry_msgs::msg::Twist::SharedPtr msg)
+```
+Este callback se ejecuta cada vez que llega un mensaje al topic ```/cmd_vel```.
+
+```cpp
+double v = msg->linear.x;
+double w = msg->angular.z;
+```
+```v```: velocidad lineal hacia adelante
+
+```w```: velocidad angular en Z (giro sobre su eje)
+
+```cpp
+double v_left = (v - w * wheel_separation_ / 2.0) / wheel_radius_;
+double v_right = (v + w * wheel_separation_ / 2.0) / wheel_radius_;
+```
+Fórmulas estándar de cinemática diferencial
+
+Transforma ```v``` y ```w``` en velocidades angulares de cada rueda
+
+```cpp
+left_wheel_joint_->SetParam("fmax", 0, 10.0);
+left_wheel_joint_->SetParam("vel", 0, v_left);
+```
+```fmax```: esfuerzo máximo permitido para girar
+
+```vel```: velocidad angular deseada
+
+### Registrar Plugin
+```cpp
+GZ_REGISTER_MODEL_PLUGIN(DiffDrivePlugin)
+```
+Esta macro registra tu plugin en Gazebo para que pueda cargarlo desde un archivo URDF/SDF automáticamente.
+
+## En el archivo [CMAkeLists.txt](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/my_box_robot/CMakeLists.txt)
+```cmake
+add_library(diff_drive_plugin SHARED src/diff_drive_plugin.cpp)
+```
+Compila tu plugin como librería compartida ```.so```.
+
+```cmake
+ament_target_dependencies(diff_drive_plugin
+  rclcpp
+  gazebo_ros
+  geometry_msgs
+)
+```
+Incluye las dependencias necesarias.
+
+```cmake
+install(TARGETS diff_drive_plugin DESTINATION lib)
+```
+Instala el plugin en ```install/lib/```, donde Gazebo lo buscará.
+
+## En el archivo [package.xml](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/my_box_robot/package.xml)
+
+```xml
+<depend>rclcpp</depend>
+<depend>gazebo_ros</depend>
+<depend>geometry_msgs</depend>
+```
+Declara que tu paquete depende de esas bibliotecas.
