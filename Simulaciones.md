@@ -157,3 +157,106 @@ Para compilar este archivo necesitas:
 <depend>gazebo_msgs</depend>
 <depend>ament_index_cpp</depend>
 ```
+
+## Lanzamiento del Nodo
+### El archivo [sim_world.launch.py](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/my_box_robot/launch/sim_world.launch.py).
+
+```cpp
+from launch import LaunchDescription
+from launch.actions import ExecuteProcess
+from launch_ros.actions import Node
+import os
+```
+Importa lo necesario de ```launch``` para ejecutar procesos
+
+Importa ```Node``` de ```launch_ros.actions```, que permite lanzar nodos ROS 2 directamente.
+
+```os``` se usa para construir rutas dinámicamente
+
+```cpp
+def generate_launch_description():
+```
+Función principal que devuelve un ```LaunchDescription```, es decir, la lista de cosas que se lanzarán con ```ros2 launch```.
+
+```cpp
+    world_path = os.path.join(
+        os.getenv('HOME'),
+        'ros', 'Gazebo_ws', 'src', 'my_box_robot', 'worlds', 'empty.world'
+    )
+```
+Construye la ruta absoluta al archivo ```empty.world``` usando la variable de entorno ```HOME```.
+
+```cpp
+    return LaunchDescription([
+        ExecuteProcess(
+            cmd=[
+                'gazebo',
+                '--verbose',
+                world_path,
+                '-s', 'libgazebo_ros_factory.so'
+            ],
+            output='screen'
+        )
+    ])
+```
+Gazebo en modo detallado (```--verbose```)
+
+El mundo ```empty.world```
+
+Con el plugin ```libgazebo_ros_factory.so``` (para usar ```/spawn_entity```)
+
+```cpp
+Node(
+    package='my_box_robot',
+    executable='sim_box_bot',
+    name='spawn_bot_node',
+    output='screen'
+)
+```
+Este bloque lanza el ejecutable ```sim_box_bot``` del paquete ```my_box_robot```.
+
+```package```: el nombre del paquete
+
+```executable```: el nombre del ejecutable compilado (debe coincidir con el de ```CMakeLists.txt```)
+
+```name```: el nombre del nodo que aparecerá en ```ros2 node list```
+
+```output='screen'```: imprime los logs en pantalla
+
+### En el archivo [CMAkeLists.txt](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/my_box_robot/CMakeLists.txt)
+
+```cmake
+add_executable(sim_box_bot src/sim_box_bot.cpp)
+
+ament_target_dependencies(sim_box_bot
+  rclcpp
+  gazebo_msgs
+  ament_index_cpp
+)
+
+install(TARGETS sim_box_bot
+  DESTINATION lib/${PROJECT_NAME}
+)
+```
+Compila el nodo
+
+Declara sus dependencias
+
+Instala el ejecutable para que ```ros2 launch``` lo encuentre
+
+```cmake
+install(DIRECTORY
+  launch
+  DESTINATION share/${PROJECT_NAME}/
+)
+```
+Así se copia tu carpeta ```launch/``` al entorno de instalación de ROS.
+
+### En el archivo [package.xml](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/my_box_robot/package.xml)
+Asegúrate de tener:
+
+```xml
+<depend>rclcpp</depend>
+<depend>gazebo_msgs</depend>
+<depend>ament_index_cpp</depend>
+```
