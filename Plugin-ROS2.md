@@ -1,5 +1,5 @@
 # Explicación Total
-Se ejecuta el nodo que hace aparecer al robot llamando al servicio ```/spawn_entity```. Este nodo carga el ```URDF``` del robot. Una vez cargado el ```URDF``` se ejecuta la linea de ```<plugin>``` que hay dentro de él. Esta linea referencia al plugin y carga la librería ```.so```. Al ejecutarse dicha linea se ejecuta el nodo del plugin, el cual asocia los valores recibidos por un tópcio con los ```joints``` del robot.
+Se ejecuta el nodo que hace aparecer al robot llamando al servicio ```/spawn_entity``` (explicado en [Simulaciones]()). Este nodo carga el ```URDF``` del robot. Una vez cargado el ```URDF``` se ejecuta la linea de ```<plugin>``` que hay dentro de él. Esta linea referencia al plugin y carga la librería ```.so```. Al ejecutarse dicha linea se ejecuta el nodo del plugin, el cual asocia los valores recibidos por un tópcio con los ```joints``` del robot.
 
 # Diferential Drive
 El plugin que vamos a explicar sirve como puente para controlar un robot diferencial en Gazebo.
