@@ -251,5 +251,8 @@ GZ_REGISTER_MODEL_PLUGIN(QuadcopterPlugin)
 Macro de Gazebo para registrar el plugin y permitir que sea cargado desde un archivo ```SDF``` o ```URDF```.
 
 ## Prueba
-Para comprobar si todo está correcto se ha realizado el nodo []
+
+Para comprobar si todo está correcto se ha realizado el nodo [prueba.cpp](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/my_quadracopter/src/prueba.cpp)
+Este nodo eleva y desciende el valor de PWM según las teclas pulsadas en la terminal.
+
 # Software
