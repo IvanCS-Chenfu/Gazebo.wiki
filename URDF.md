@@ -6,6 +6,7 @@
    - [2.1. Links](#21-Links)
    - [2.2. Joints](#22-Joints)
    - [2.3. Frames](#23-Frames)
+   - [2.4. Gazebo](#24-Gazebo)
 
 - [3. Macros](#3-Macros)
 
@@ -26,10 +27,112 @@ En el software "RViz" se deberá cambiar el valor de ```Global Options >> Fixed 
    <img width="339" height="367" alt="image" src="https://github.com/user-attachments/assets/3a040490-a8ff-4b17-93cf-8913af2be059" />
 </p>
 
+Cualquier archivo ```.xacro``` tendrá el siguiente formato:
+
+```xml
+<?xml version="1.0"?>
+<robot name="<NOMBRE_ROBOT>" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+   <!-- CUERPO ROBOT (LINKS, JOINTS, MACROS, GAZEBO...) -->
+
+</robot>
+```
 
 # 2. Componentes Físicos
 ## 2.1. Links
+Un "Link" es un sólido rígido el cual forma parte del robot. Un "Link" se compone de un nombre y 3 partes de la siguiente manera:
+
+```xml
+<link name="<NOMBRE_LINK>">
+
+  <visual>
+     <!-- CUERPO VISUAL -->
+  </visual>
+
+  <collision>
+     <!-- CUERPO COLISIÓN -->
+  </collision>
+
+  <inertial>
+     <!-- CUERPO INERCIA -->
+  </inertial>
+
+</link>
+```
+
+- Cuerpo de ```<visual>```
+
+```xml
+<visual>
+
+  <origin xyz="<PX> <PY> <PZ>" rpy="<ROLL> <PITCH> <YAW>"/> <!-- OPCIONAL -->
+
+  <geometry>
+     <!-- CUERPO GEOMETRÍA -->
+  </geometry>
+
+  <material name="<NOMBRE_MATERIAL>">
+     <!-- CUERPO MATERIAL -->
+  </material>
+
+</visual>
+```
+
+- Cuerpo de ```<collision>```
+```xml
+<collision>
+
+  <origin xyz="<PX> <PY> <PZ>" rpy="<ROLL> <PITCH> <YAW>"/> <!-- OPCIONAL -->
+
+  <geometry>
+     <!-- CUERPO GEOMETRÍA -->
+  </geometry>
+
+</collision>
+```
+
+- Cuerpo de ```<inertial>```
+```xml
+<inertial>
+
+  <origin xyz="<PX> <PY> <PZ>" rpy="<ROLL> <PITCH> <YAW>"/> <!-- OPCIONAL -->
+
+  <mass value="<MASA>"/>
+
+  <inertia ixx="<IXX>" ixy="<IXY>" ixz="<IXZ>" iyy="<IYY>" iyz="<IYZ>" izz="<IZZ>"/>
+
+</inertial>
+```
+
+- Cuerpo de ```<geometry>```
+
+```xml
+<geometry>
+
+    <!-- ELEGIR UNO DE LOS SIGUIENTES -->
+    <box size="<X> <Y> <Z>"/>                <!-- Paralelepípedo -->
+    <cylinder radius="<R>" length="<L>"/>    <!-- Cilindro -->
+    <sphere radius="<R>"/>                   <!-- Esfera -->
+    <mesh filename="package://mi_pkg/meshes/pieza.stl" scale="1 1 1"/>    <!-- Malla escalada (formatos comunes: .stl, .dae, .obj)-->
+
+</geometry>
+```
+
+- Cuerpo de ```<material>```
+
+```xml
+<material name="<NOMBRE_MATERIAL>">
+
+   <!-- ELEGIR UNO DE LOS SIGUIENTES -->
+   <color rgba="<R> <G> <B> <Transparencia>"/>   <!-- Valores del 0 al 1 -->
+   <texture filename="package://mi_pkg/textures/metal.png"/>    <!-- Textura dada por una imagen -->
+
+</material>
+```
+
 ## 2.2. Joints
+Un "Joint" es una articulación que une dos "Joints". Crea el "Frame" del "Joint" hijo (se habla de ello en el apartado [Frames]())
+
 ## 2.3. Frames
 
 El Sistema de Referencia (o "Frame") ```world``` será siempre el centro del "tablero". Los siguientes sistemas de referencia coincidirán con la posición y orientación de las articulaciones creadas ("Joints").
@@ -80,6 +183,30 @@ En el ejemplo donde se [modifican los "Links"](https://github.com/IvanCS-Chenfu/
 <p align="center">
    <img width="448" height="512" alt="image" src="https://github.com/user-attachments/assets/385ab0d6-9ed9-4864-a606-05b3c92dda4b" />
 </p>
+
+## 2.4. Gazebo
+Gazebo es un simulador de físicas el cual utiliza "plugins" para conectarse al URDF de manera correcta. Debido a ello no se observan los colores dados por el campo ```<material>```. Para ello se utiliza un campo llamado ```<gazebo>``` para darle ciertas condiciones físicas a un "Link" ya creado.
+
+```xml
+<gazebo reference="<NOMBRE_LINK_ELEGIDO>">
+
+  <!-- Dar Color en Gazebo (<NOMBRE_COLOR> = Red/Blue/Grey/White...) -->
+  <material>Gazebo/<NOMBRE_COLOR></material>
+  
+  <!-- Gazebo funciona con 2 fricciones en 2 direcciones perpendiculares (preguntar valores) -->
+  <mu1><VALOR_FRICCIÓN_1></mu1>
+  <mu2><VALOR_FRICCIÓN_2></mu2>
+  
+  <!-- Spring costant (kp) y damping (kd). Preguntar valores -->
+  <kp><VALOR_RIGIDEZ></kp>
+  <kd><VALOR_AMORTIGUAMIENTO></kd>
+  
+  <!-- Activa la colisión con otros "Links" y Activa la gravedad -->
+  <selfCollide><TRUE_OR_FALSE></selfCollide>
+  <gravity><TRUE_OR_FALSE></gravity>
+
+</gazebo>
+```
 
 # 3. Macros
 
