@@ -294,5 +294,18 @@ Gazebo es un simulador de físicas el cual utiliza "plugins" para conectarse al 
 ```
 
 # 3. Macros
+Existen varios macros los cuales sirven para reducir el tamaño del código en el archivo ```.xacro```. La mayoría de macros tienen este formato:
+
+```xml
+<!-- DECLARACIÓN DE LA MACRO -->
+<xacro:macro name="<NOMBRE_MACRO>" params="<NOMBRE_PARAMETRO_1> <NOMBRE_PARAMETRO_2>">
+  <!-- CUERPO MACRO -->
+</xacro:macro>
+
+<!-- USO DE LA MACRO -->
+<xacro:<NOMBRE_MACRO> <NOMBRE_PARAMETRO_1>="<VALOR_PARAMETRO_1>" <NOMBRE_PARAMETRO_2>="<VALOR_PARAMETRO_2>"/>
+```
+
+Se pueden observar 2 ejemplos [joints](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/generar_URDF/urdf/macro_joints.xacro) y [links](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/generar_URDF/urdf/macro_links.xacro) en los cuales se usan macros.
 
 # 4. Utilizar datos ROS2
