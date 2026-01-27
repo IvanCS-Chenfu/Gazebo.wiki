@@ -1,6 +1,6 @@
 - [Gazebo](https://github.com/IvanCS-Chenfu/Gazebo/wiki)
    - [Instalación](https://github.com/IvanCS-Chenfu/Gazebo/wiki/Instalaci%C3%B3n)
-   - [Simulaciones CAMBIAR](https://github.com/IvanCS-Chenfu/Gazebo/wiki/Simulaciones)
+   - [Generar URDF](https://github.com/IvanCS-Chenfu/Gazebo/wiki/Generar-URDF)
    - [URDF](https://github.com/IvanCS-Chenfu/Gazebo/wiki/URDF)
    - [Actuadores]()
    - [Sensores]()
