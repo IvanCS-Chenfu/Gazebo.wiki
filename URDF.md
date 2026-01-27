@@ -131,7 +131,92 @@ Un "Link" es un sólido rígido el cual forma parte del robot. Un "Link" se comp
 ```
 
 ## 2.2. Joints
-Un "Joint" es una articulación que une dos "Joints". Crea el "Frame" del "Joint" hijo (se habla de ello en el apartado [Frames]())
+Un "Joint" es una articulación que une dos "Joints". Crea el "Frame" del "Link" hijo (se habla de ello en el apartado [Frames](https://github.com/IvanCS-Chenfu/Gazebo/wiki/URDF#23-Frames)). El formato de un "Joint" es el siguiente:
+
+```xml
+<!-- OBLIGATORIO -->
+<joint name="..." type="...">
+  <parent link="..."/>
+  <child link="..."/>
+  
+  <!-- MUY COMÚN -->
+  <origin xyz="..." rpy="..."/>
+  
+  <!-- DEPENDE DEL TIPO DE JOINT -->
+  <axis xyz="..."/>
+  <limit lower="..." upper="..." effort="..." velocity="..."/>
+
+  <!-- OPCIONES AVANZADAS -->
+  <dynamics damping="..." friction="..."/>
+  <mimic joint="..." multiplier="..." offset="..."/>
+  <calibration rising="..." falling="..."/>
+  <safety_controller soft_lower_limit="..." soft_upper_limit="..." k_position="..." k_velocity="..."/>
+
+</joint>
+```
+
+- Nombre y Tipo: Es necesario nombrar a un "Joint" para referenciarlo y decir el tipo de articulación que queremos entre los 2 "Links"
+
+```xml
+<joint name="<NOMBRE_JOINT>" type="<TIPO_JOINT>">
+```
+
+Los tipos son los siguientes:
+   - ```fixed```: Rotación con límites (servomotor).
+   - ```revolute```: Rotación sin límites (motor).
+   - ```continuous```: Traslación con límites.
+   - ```prismatic```: Sin movimiento
+   - ```floating```: 6 DoF libres (pose completa)
+   - ```planar```: Movimiento en un plano (2 traslaciones + 1 rotación)
+
+- Padre e Hijo: Dice respecto a qué "Frame" (padre) se va a crear el nuevo "Frame" (hijo).
+```xml
+<parent link="<NOMBRE_LINK_PADRE>"/>
+<child link="<NOMBRE_LINK_HIJO>"/>
+```
+
+- Pose relativo entre "Frames": Respecto al "Frame" del padre, se dice donde se va a colocar el "Frame" del hijo.
+```xml
+<origin xyz="<PX> <PY> <PZ>" rpy="<ROLL> <PITCH> <YAW>"/>
+```
+
+- Eje de Movimiento: En que eje se produce el giro/traslación. Gazebo/ROS normalizan el vector.
+```xml
+<axis xyz="<AX> <AY> <AZ>"/>   <!-- Normalmente no se usa en "fixed", "floating" y "planar" -->
+```
+
+- Límites en el Movimiento: Tanto en rango de desplazamiento como en esfuerzo y velocidad.
+```xml
+<limit lower="<DESP_MIN>" upper="<DESP_MAX>" effort="<ESFUERZO_MAX>" velocity="<VEL_MAX>"/>
+<!-- Normalmente no se usa en "fixed", "floating" y "planar" -->
+<!-- En "revolute" (rad, N*m y rad/s) y "prismatic" (m, N y m/s) se usan todos -->
+<!-- En "continuous" (rad, N*m y rad/s) no se usan "lower" y "upper" -->
+```
+
+- Dinámica: Amortiguamiento y fricción en la articulación (entre "Links").
+```xml
+<dynamics damping="<VALOR_AMORTIGUAMIENTO>" friction="<VALOR_FRICCIÓN>"/>
+```
+
+- Mímica: Cuando queremos que una articulación copie el movimiento de otra
+```xml
+<mimic joint="<NOMBRE_JOINT_A_COPIAR>" multiplier="<GANANCIA>" offset="<OFFSET>"/>
+<!-- q_mimic = multiplier * q_a_copiar + offset -->
+```
+
+- Calibración: Se puede usar para sensores. Pone la articulación en una pose cuando el sensor detecta un flanco ascendente o uno descendente.
+```xml
+<calibration rising="<POSE_FLANCO_ASCENDENTE>" falling="<POSE_FLANCO_ASCENDENTE>"/>
+```
+
+- Límites Suaves y Ganancias para Seguridad: util sobre todo en ros_control/robots reales.
+```xml
+<safety_controller
+  soft_lower_limit="-1.2"   <!-- Limites suaves antes del límite "hard" anterior -->
+  soft_upper_limit="1.2"
+  k_position="10.0"         <!-- ganancia "virtual" para empujar hacia dentro del rango -->
+  k_velocity="1.0"/>        <!-- ganancia asociada a la velocidad -->
+```
 
 ## 2.3. Frames
 
