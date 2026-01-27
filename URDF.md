@@ -5,7 +5,7 @@
 - [2. Componentes Físicos](#2-Componentes-Físicos)
    - [2.1. Links](#21-Links)
    - [2.2. Joints](#22-Joints)
-   - [2.3. Frames](##23-Frames)
+   - [2.3. Frames](#23-Frames)
 
 - [3. Macros](#3-Macros)
 
