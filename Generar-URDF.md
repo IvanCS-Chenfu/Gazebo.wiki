@@ -197,3 +197,36 @@ ExecuteProcess(
 ),
 ```
 
+También puede ser bueno observar todos los ```frames``` de los links y los joints. Para ello es necesario los tópicos ```/tf``` y ```/tf_static``` los cuales solo aparecen al ejecutar el nodo ```robot_state_publisher```
+
+```python
+from launch.substitutions import Command
+from ament_index_python.packages import get_package_share_directory
+import os
+
+def generate_launch_description():
+   pkg = get_package_share_directory('urdf_gazebo')
+   xacro_file = os.path.join(pkg, 'urdf', 'model.xacro')
+
+   robot_description = Command(['xacro ', xacro_file])
+
+   return LaunchDescription([
+
+      Node(
+          package='robot_state_publisher',
+          executable='robot_state_publisher',
+          output='screen',
+          parameters=[{
+              'robot_description': robot_description,
+              # opcional si tu URDF usa "world" en gazebo:
+              # 'frame_prefix': 'model/'
+          }]
+      ),
+
+      """
+      CUERPO
+      """
+
+      ])
+```
+
