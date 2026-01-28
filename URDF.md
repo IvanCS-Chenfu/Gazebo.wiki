@@ -306,7 +306,7 @@ Existen varios macros los cuales sirven para reducir el tamaño del código en e
 <xacro:<NOMBRE_MACRO> <NOMBRE_PARAMETRO_1>="<VALOR_PARAMETRO_1>" <NOMBRE_PARAMETRO_2>="<VALOR_PARAMETRO_2>"/>
 ```
 
-Se pueden observar 2 ejemplos [joints](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/generar_URDF/urdf/macro_joints.xacro) y [links](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/generar_URDF/urdf/macro_links.xacro) en los cuales se usan macros.
+Se pueden observar 2 ejemplos [joints](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/generar_URDF/urdf/macro_joints.xacro) y [links](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/generar_URDF/urdf/macro_links.xacro) en los cuales se usan macros (generales, propiedades y argumentos).
 
 - Ejemplo Macro General: Se pueden utilizar valores predeterminados (default) utilizando ```:=``` en el apartado de ```params```. Como valores "default" se pueden usar tanto valores únicos (como en la masa) como vectores (como en el tamaño del cubo). Dentro del cuerpo de la macro se referenciarán los parámetros utilizando ```${<NOMBRE_PARAMETRO_i>}```. Dentro de los corchetes ```${...}``` se podrá realizar cualquier operación matemática.
 
@@ -403,7 +403,12 @@ ${<NOMBRE_PROPIEDAD>}
 - Ejemplo Macro Argumentos: Útil oara oasar valores desde la terminal, launch, o nodos ROS.
 ```xml
 <!-- DECLARACIÓN DE LA MACRO -->
-<xacro:arg name="robot_name" default="my_robot"/>
+<xacro:arg name="<NOMBRE_ARGUMENTO>" default="<VALOR_ARGUMENTO>"/>
+```
+
+```xml
+<!-- USO DE LA MACRO -->
+$(arg <NOMBRE_ARGUMENTO>)
 ```
 
 En cuanto al uso desde la terminal:
@@ -414,3 +419,44 @@ xacro robot.xacro robot_name:=demo
 - Todas estas macros se pueden componer unas dentro de otras.
 
 # 4. Utilizar datos ROS2
+Para conectar el nodo generador con el archivo ```.xacro``` será necesario utilizar macros de argumentos. En estos dos ejemplos ([joints](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/generar_URDF/urdf/macro_joints.xacro) y [links](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/generar_URDF/urdf/macro_links.xacro)) se utilizan los siguientes argumentos:
+
+```xml
+<xacro:arg name="px1" default="1"/>
+<xacro:arg name="pz2" default="1"/>
+<xacro:arg name="n_90_grad2" default="1"/>
+
+<xacro:property name="n_90_grad2" value="$(arg n_90_grad2)"/> <!-- Se pasa a propiedad para poder hacer cálculos con ella -->
+```
+
+Para cambiar el valor "default" de los argumentos se añadirá en el [nodo generador](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/generar_URDF/src/sim_URDF_args.cpp) las líneas siguientes en la función ```read_xacro()```.
+
+```cpp
+// Añadimos argumentos al archvo .xacro
+std::ostringstream args;
+args << " px1:=" << 2
+     << " pz2:=" << 2
+     << " n_90_grad2:=" << 0.5;
+
+std::string command = "xacro " + xacro_path + args.str();      // Ejecutamos el procesador xacro por terminal
+```
+
+Para que en "RViz" también se observen los cambios realizados por los nuevos argumentos, en el [archivo launch](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/generar_URDF/launch/sim_world_args.launch.py) se deberá añadir:
+
+```python
+robot_description = Command([
+                                    'xacro ', xacro_file,
+                                    ' px1:=', '2',
+                                    ' pz2:=', '2',
+                                    ' n_90_grad2:=', '0.5'
+                                ])
+```
+
+para que los tópicos ```/robot_description``` y ```/tf``` tengan los datos correctos.
+
+<p align="center">
+   <img width="557" height="607" alt="image" src="https://github.com/user-attachments/assets/8b7283b9-afe5-41b8-9a8d-d62dd472b81f" />
+   <img width="557" height="607" alt="image" src="https://github.com/user-attachments/assets/7a4ba902-2671-4798-b60a-203ac38b2b25" />
+</p>
+
+
