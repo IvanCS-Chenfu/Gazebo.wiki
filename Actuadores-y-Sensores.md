@@ -8,6 +8,9 @@
    - [2.3. Mundo Gazebo](#23-Mundo-Gazbo)
 
 - [3. Sensores](#3-Sensores) 
+   - [3.1. Links](#31-Links)
+   - [3.2. Joints](#32-Joints)
+   - [3.3. Otros Sensores](#33-Otros-Sensores)
 
 
 # 1. Introducción
@@ -21,3 +24,6 @@ Para realizar esto se utilizarán plugins de ROS2. Estos plugins no son nodos de
 ## 2.3. Mundo Gazebo
 
 # 3. Sensores 
+## 3.1. Links
+## 3.2. Joints
+## 3.3. Otros Sensores
