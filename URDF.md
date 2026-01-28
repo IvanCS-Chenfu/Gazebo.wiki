@@ -308,4 +308,109 @@ Existen varios macros los cuales sirven para reducir el tamaño del código en e
 
 Se pueden observar 2 ejemplos [joints](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/generar_URDF/urdf/macro_joints.xacro) y [links](https://github.com/IvanCS-Chenfu/Gazebo/blob/main/generar_URDF/urdf/macro_links.xacro) en los cuales se usan macros.
 
+- Ejemplo Macro General: Se pueden utilizar valores predeterminados (default) utilizando ```:=``` en el apartado de ```params```. Como valores "default" se pueden usar tanto valores únicos (como en la masa) como vectores (como en el tamaño del cubo). Dentro del cuerpo de la macro se referenciarán los parámetros utilizando ```${<NOMBRE_PARAMETRO_i>}```. Dentro de los corchetes ```${...}``` se podrá realizar cualquier operación matemática.
+
+```xml
+<!-- DECLARACIÓN DE LA MACRO -->
+<xacro:macro name="simple_link" params="name size:= '0 0 0' mass:= 1.0">
+  <link name="${name}">
+    <visual>
+      <geometry>
+        <box size="${size}"/>
+      </geometry>
+    </visual>
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia ixx="${0.01*m}" ixy="0" ixz="0"
+               iyy="${0.01*m}" iyz="0"
+               izz="${0.01*m}"/>
+    </inertial>
+  </link>
+</xacro:macro>
+```
+
+En cuanto al uso de la macro, se deberán poner todos los parámetros que no tengan valor "default" (como el nombre) y si se desea cambiar dichos valores (como en el caso de link1) se deberán poner los demás parámetros.
+```xml
+<!-- USO DE LA MACRO -->
+<xacro:simple_link name="link1" mass="5.0" size="0.4 0.3 0.1"/>
+<xacro:simple_link name="link2"/>
+```
+
+- Ejemplo Macro con Bloques: Se puede utilizar como parámetro un bloque entero utilizando ```*```.
+
+```xml
+<!-- DECLARACIÓN DE LA MACRO -->
+<xacro:macro name="visual_with_origin" params="name *origin">
+  <link name="${name}">
+    <visual>
+      <xacro:insert_block name="origin"/>
+      <geometry>
+        <box size="0.1 0.1 0.1"/>
+      </geometry>
+    </visual>
+  </link>
+</xacro:macro>
+```
+
+```xml
+<!-- USO DE LA MACRO -->
+<xacro:visual_with_origin name="v1">
+  <origin xyz="0 0 0.1" rpy="0 0 0"/>
+</xacro:visual_with_origin>
+```
+
+- Ejemplo Macro Condicional: Solo se ejecuta dicha macro si ```${flag}``` es "1" o "true" (en caso de ```xacro:if```) o si ```${flag}``` es "0" o "false" (en caso de ```xacro:unless```).
+
+```xml
+<!-- USO DE LA MACRO -->
+<xacro:if value="${flag_i}">
+  <geometry>
+    <mesh filename="package://pkg/meshes/model.stl"/>
+  </geometry>
+</xacro:if>
+```
+
+```xml
+<!-- USO DE LA MACRO -->
+<xacro:unless value="${flag_i}">
+  <geometry>
+    <box size="0.2 0.2 0.2"/>
+  </geometry>
+</xacro:unless>
+```
+
+- Ejemplo Macro Propiedades: Son variables a las cuales se le asigna un valor. Pueden encontrarse dentro de otra macro (variable local para la macro) o fuera (variable global para todo el script).
+
+```xml
+<!-- DECLARACIÓN DE LA MACRO -->
+<xacro:property name="wheel_radius" value="0.1"/>
+<xacro:property name="wheel_mass" value="2.0"/>
+<xacro:property name="wheel_inertia" value="${(wheel_mass/2)*wheel_radius*wheel_radius}"/>
+```
+
+```xml
+<!-- USO DE LA MACRO -->
+${<NOMBRE_PROPIEDAD>}
+```
+
+- Ejemplo Macro Include: Se pueden icluir otros archivos ```.xacro``` utilizando ```xacro:include``` y el path del archivo.
+```xml
+<!-- USO DE LA MACRO -->
+<xacro:include filename="$(find my_robot)/urdf/links.xacro"/>
+<xacro:include filename="$(find my_robot)/urdf/joints.xacro"/>
+```
+
+- Ejemplo Macro Argumentos: Útil oara oasar valores desde la terminal, launch, o nodos ROS.
+```xml
+<!-- DECLARACIÓN DE LA MACRO -->
+<xacro:arg name="robot_name" default="my_robot"/>
+```
+
+En cuanto al uso desde la terminal:
+```bash
+xacro robot.xacro robot_name:=demo
+```
+
+- Todas estas macros se pueden componer unas dentro de otras.
+
 # 4. Utilizar datos ROS2
