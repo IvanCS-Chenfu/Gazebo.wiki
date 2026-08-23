@@ -1,5 +1,3 @@
-### 🧭 Gazebo Classic
-
 - 🧭 [Gazebo Classic](https://github.com/IvanCS-Chenfu/Gazebo/wiki)
 
 ### Gazebo Classic
